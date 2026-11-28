@@ -116,7 +116,7 @@ quint8 PropertyObject::percentage(double min, double max, double value)
     if (value > max)
         value = max;
 
-    return static_cast <quint8> ((value - min) / (max - min) * 100);
+    return static_cast <quint8> (round((value - min) / (max - min) * 100));
 }
 
 QVariant PropertyObject::enumValue(const QString &name, int index, const QVariant &defaultValue)

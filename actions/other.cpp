@@ -19,7 +19,7 @@ QVariant ActionsSonoff::Thermostat::request(const QString &name, const QVariant 
         case 1: // externalTemperature
         {
             QByteArray payload = QByteArray::fromHex("2008000101000103");
-            qint16 value = qToLittleEndian <qint16> (map.value("externalTemperature").toDouble() * 100);
+            qint16 value = qToLittleEndian <qint16> (round(map.value("externalTemperature").toDouble() * 100));
             int index = enumIndex("sensorType", map.value("sensorType", "internal"));
             return index < 0 ? QByteArray() : writeAttribute(0x601E, DATA_TYPE_ARRAY, payload.append(static_cast <char> (index)).append(reinterpret_cast <char*> (&value), sizeof(value)));
         }
@@ -28,7 +28,7 @@ QVariant ActionsSonoff::Thermostat::request(const QString &name, const QVariant 
         case 3: // hysteresisHigh
         {
             QByteArray payload = QByteArray::fromHex("0200");
-            qint16 low = qToLittleEndian <qint16> (map.value("hysteresisLow", -0.2).toDouble() * 100), high = qToLittleEndian <qint16> (map.value("hysteresisHigh", 0.2).toDouble() * 100);
+            qint16 low = qToLittleEndian <qint16> (round(map.value("hysteresisLow", -0.2).toDouble() * 100)), high = qToLittleEndian <qint16> (round(map.value("hysteresisHigh", 0.2).toDouble() * 100));
             return writeAttribute(0x601F, DATA_TYPE_STRUCTURE, payload.append(DATA_TYPE_16BIT_SIGNED).append(reinterpret_cast <char*> (&low), sizeof(low)).append(DATA_TYPE_16BIT_SIGNED).append(reinterpret_cast <char*> (&high), sizeof(high)));
         }
     }
@@ -58,7 +58,7 @@ QVariant ActionsSonoff::ThermostatProgram::request(const QString &name, const QV
     {
         QString key = QString("%1P%2").arg(type).arg(i + 1);
         quint16 time = qToLittleEndian(static_cast <quint16> (m_data.value(QString("%1Hour").arg(key), i * 4).toInt() * 60 + m_data.value(QString("%1Minute").arg(key), 0).toInt()));
-        quint16 temperature = qToLittleEndian(static_cast <quint16> (m_data.value(QString("%1Temperature").arg(key), 21).toDouble() * 100));
+        quint16 temperature = qToLittleEndian(static_cast <quint16> (round(m_data.value(QString("%1Temperature").arg(key), 21).toDouble() * 100)));
         payload.append(reinterpret_cast <char*> (&time), sizeof(time));
         payload.append(reinterpret_cast <char*> (&temperature), sizeof(temperature));
     }
@@ -158,7 +158,7 @@ QVariant ActionsCustom::Attribute::request(const QString &, const QVariant &data
 
         default:
         {
-            qint64 number = qToLittleEndian <qint64> (value.toDouble());
+            qint64 number = qToLittleEndian <qint64> (round(value.toDouble()));
             return writeAttribute(m_dataType, &number, zclDataSize(m_dataType));
         }
     }

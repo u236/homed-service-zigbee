@@ -198,7 +198,7 @@ void Properties::ColorHS::parseAttribute(quint16, quint16 attributeId, const QBy
     if (m_h.isValid() || m_s.isValid())
     {
         Color color = Color::fromHS(m_h.toDouble() / 0xFF, m_s.toDouble() / 0xFF);
-        m_value = QList <QVariant> {static_cast <quint8> (color.r() * 0xFF), static_cast <quint8> (color.g() * 0xFF), static_cast <quint8> (color.b() * 0xFF)};
+        m_value = QList <QVariant> {static_cast <quint8> (round(color.r() * 0xFF)), static_cast <quint8> (round(color.g() * 0xFF)), static_cast <quint8> (round(color.b() * 0xFF))};
     }
 }
 
@@ -225,7 +225,7 @@ void Properties::ColorXY::parseAttribute(quint16, quint16 attributeId, const QBy
     if (m_x.isValid() || m_y.isValid())
     {
         Color color = Color::fromXY(m_x.toDouble() / 0xFFFF, m_y.toDouble() / 0xFFFF);
-        m_value = QList <QVariant> {static_cast <quint8> (color.r() * 0xFF), static_cast <quint8> (color.g() * 0xFF), static_cast <quint8> (color.b() * 0xFF)};
+        m_value = QList <QVariant> {static_cast <quint8> (round(color.r() * 0xFF)), static_cast <quint8> (round(color.g() * 0xFF)), static_cast <quint8> (round(color.b() * 0xFF))};
     }
 }
 
@@ -256,7 +256,7 @@ void Properties::Illuminance::parseAttribute(quint16, quint16 attributeId, const
         return;
 
     memcpy(&value, data.constData(), data.length());
-    m_value = option(m_name, "raw").toBool() ? qFromLittleEndian(value) : static_cast <quint32> (value ? pow(10, (qFromLittleEndian(value) - 1) / 10000.0) : 0);
+    m_value = option(m_name, "raw").toBool() ? qFromLittleEndian(value) : static_cast <quint32> (value ? round(pow(10, (qFromLittleEndian(value) - 1) / 10000.0)) : 0);
 }
 
 void Properties::Temperature::parseAttribute(quint16, quint16 attributeId, const QByteArray &data)
@@ -559,7 +559,7 @@ void Properties::ColorAction::parseCommand(quint16, quint8 commandId, const QByt
         {
             const moveToColorHSStruct *data = reinterpret_cast <const moveToColorHSStruct*> (payload.constData());
             Color color = Color::fromHS(static_cast <double> (data->colorH) / 0xFF, static_cast <double> (data->colorS) / 0xFF);
-            m_value = QMap <QString, QVariant> {{"action", "moveToColor"}, {"color", QList <QVariant> {static_cast <quint8> (color.r() * 0xFF), static_cast <quint8> (color.g() * 0xFF), static_cast <quint8> (color.b() * 0xFF)}}, {"moveTime", qFromLittleEndian(data->time)}};
+            m_value = QMap <QString, QVariant> {{"action", "moveToColor"}, {"color", QList <QVariant> {static_cast <quint8> (round(color.r() * 0xFF)), static_cast <quint8> (round(color.g() * 0xFF)), static_cast <quint8> (round(color.b() * 0xFF))}}, {"moveTime", qFromLittleEndian(data->time)}};
             break;
         }
 

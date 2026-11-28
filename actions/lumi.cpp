@@ -166,7 +166,7 @@ QVariant ActionsLUMI::ElectricThermostat::request(const QString &name, const QVa
     switch (m_actions.indexOf(name))
     {
         case 0: // targetTemperature
-            value = static_cast <quint64> (0xFFFF - data.toDouble() * 100) << 48;
+            value = static_cast <quint64> (0xFFFF - round(data.toDouble() * 100)) << 48;
             break;
 
         case 1: // systemMode
@@ -227,7 +227,7 @@ QVariant ActionsLUMI::ThermostatProgram::request(const QString &name, const QVar
     {
         QString key = QString("scheduleP%1").arg(i + 1);
         quint16 time = qToBigEndian(static_cast <quint16> (m_data.value(QString("%1Hour").arg(key), i * 6).toInt() * 60 + m_data.value(QString("%1Minute").arg(key), 0).toInt()));
-        quint16 temperature = qToBigEndian(static_cast <quint16> (m_data.value(QString("%1Temperature").arg(key), 21).toDouble() * 100));
+        quint16 temperature = qToBigEndian(static_cast <quint16> (round(m_data.value(QString("%1Temperature").arg(key), 21).toDouble() * 100)));
         payload.append(reinterpret_cast <char*> (&time), sizeof(time));
         payload.append(2, 0x00);
         payload.append(reinterpret_cast <char*> (&temperature), sizeof(temperature));

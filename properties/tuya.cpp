@@ -304,7 +304,7 @@ void PropertiesTUYA::LedController::update(quint8 dataPoint, const QVariant &dat
             case 0:
             {
                 Color color = Color::fromHS(qFromBigEndian <quint16> (payload.constData() + 5) / 360.0, qFromBigEndian <quint16> (payload.constData() + 7) / 1000.0);
-                map.insert("color", QList <QVariant> {static_cast <quint8> (color.r() * 0xFF), static_cast <quint8> (color.g() * 0xFF), static_cast <quint8> (color.b() * 0xFF)});
+                map.insert("color", QList <QVariant> {static_cast <quint8> (round(color.r() * 0xFF)), static_cast <quint8> (round(color.g() * 0xFF)), static_cast <quint8> (round(color.b() * 0xFF))});
                 map.insert("colorMode", true);
                 break;
             }

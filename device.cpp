@@ -483,7 +483,7 @@ void DeviceList::setupEndpoint(const Endpoint &endpoint, const QJsonObject &json
 
             property->setParent(endpoint.data());
             property->setMultiple(multiple);
-            property->setTimeout(static_cast <quint32> (device->options().value(QString(property->name()).append("ResetTimeout")).toDouble() * 1000));
+            property->setTimeout(static_cast <quint32> (round(device->options().value(QString(property->name()).append("ResetTimeout")).toDouble() * 1000)));
 
             if (property->timeout() || property->clusters().contains(CLUSTER_IAS_WD))
                 startTimer = true;
@@ -627,7 +627,7 @@ void DeviceList::setupEndpoint(const Endpoint &endpoint, const QJsonObject &json
 
     if (!endpoint->polls().isEmpty())
     {
-        quint32 pollInterval = static_cast <quint32> (device->options().value(multiple ? QString("pollInterval_%1").arg(endpoint->id()) : "pollInterval").toDouble() * 1000);
+        quint32 pollInterval = static_cast <quint32> (round(device->options().value(multiple ? QString("pollInterval_%1").arg(endpoint->id()) : "pollInterval").toDouble() * 1000));
 
         for (int i = 0; i < endpoint->polls().count(); i++)
         {

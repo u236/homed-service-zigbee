@@ -115,13 +115,13 @@ QVariant Actions::Thermostat::request(const QString &name, const QVariant &data)
         case 0: // temperatureOffset
         case 1: // hysteresis
         {
-            qint8 value = static_cast <qint8> (data.toDouble() * option(QString(name).append("Divider"), 10).toDouble());
+            qint8 value = static_cast <qint8> (round(data.toDouble() * option(QString(name).append("Divider"), 10).toDouble()));
             return writeAttribute(index == 0 ? 0x0010 : 0x0019, DATA_TYPE_8BIT_SIGNED, &value, sizeof(value));
         }
 
         case 2: // targetTemperature
         {
-            qint16 value = qToLittleEndian <qint16> (data.toDouble() * 100);
+            qint16 value = qToLittleEndian <qint16> (round(data.toDouble() * 100));
             return writeAttribute(0x0012, DATA_TYPE_16BIT_SIGNED, &value, sizeof(value));
         }
 
@@ -165,7 +165,7 @@ QVariant Actions::ThermostatProgram::request(const QString &name, const QVariant
     {
         QString key = QString("%1P%2").arg(type).arg(i + 1);
         quint16 time = qToLittleEndian(static_cast <quint16> (m_data.value(QString("%1Hour").arg(key), i * 4).toInt() * 60 + m_data.value(QString("%1Minute").arg(key), 0).toInt()));
-        quint16 temperature = qToLittleEndian(static_cast <quint16> (m_data.value(QString("%1Temperature").arg(key), 21).toDouble() * 100));
+        quint16 temperature = qToLittleEndian(static_cast <quint16> (round(m_data.value(QString("%1Temperature").arg(key), 21).toDouble() * 100)));
         payload.append(reinterpret_cast <char*> (&time), sizeof(time));
         payload.append(reinterpret_cast <char*> (&temperature), sizeof(temperature));
     }
@@ -188,8 +188,8 @@ QVariant Actions::ColorHS::request(const QString &, const QVariant &data)
             h *= 0xFF;
             s *= 0xFF;
 
-            payload.colorH = static_cast <quint8> (h > 0xFE ? 0xFE : s);
-            payload.colorS = static_cast <quint8> (s > 0xFE ? 0xFE : h);
+            payload.colorH = static_cast <quint8> (round(h > 0xFE ? 0xFE : h));
+            payload.colorS = static_cast <quint8> (round(s > 0xFE ? 0xFE : s));
             payload.time = qToLittleEndian <quint16> (list.value(3).toInt());
 
             return zclHeader(FC_CLUSTER_SPECIFIC, m_transactionId++, 0x06).append(reinterpret_cast <char*> (&payload), sizeof(payload));
@@ -215,8 +215,8 @@ QVariant Actions::ColorXY::request(const QString &, const QVariant &data)
             x *= 0xFFFF;
             y *= 0xFFFF;
 
-            payload.colorX = qToLittleEndian <quint16> (x > 0xFEFF ? 0xFEFF : x);
-            payload.colorY = qToLittleEndian <quint16> (y > 0xFEFF ? 0xFEFF : y);
+            payload.colorX = qToLittleEndian <quint16> (round(x > 0xFEFF ? 0xFEFF : x));
+            payload.colorY = qToLittleEndian <quint16> (round(y > 0xFEFF ? 0xFEFF : y));
             payload.time = qToLittleEndian <quint16> (list.value(3).toInt());
 
             return zclHeader(FC_CLUSTER_SPECIFIC, m_transactionId++, 0x07).append(reinterpret_cast <char*> (&payload), sizeof(payload));

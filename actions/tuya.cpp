@@ -76,7 +76,7 @@ QVariant ActionsTUYA::DataPoints::request(const QString &name, const QVariant &d
                 if (hasMax && number > max)
                     number = max;
 
-                value = qToBigEndian <qint32> ((number - item.value("offset").toDouble()) * item.value("divider", 1).toDouble() * item.value("actionDivider", 1).toDouble());
+                value = qToBigEndian <qint32> (round((number - item.value("offset").toDouble()) * item.value("divider", 1).toDouble() * item.value("actionDivider", 1).toDouble()));
                 return makeRequest(m_transactionId++, commandId, static_cast <quint8> (it.key().toInt()), TUYA_TYPE_VALUE, &value);
             }
 
@@ -167,7 +167,7 @@ QVariant ActionsTUYA::DailyThermostatProgram::request(const QString &name, const
             {
                 QString key = QString("%1P%2").arg(type).arg(i + 1);
                 quint16 time = qToBigEndian <quint16> (0xA000 | static_cast <quint16> (m_data.value(QString("%1Hour").arg(key), i * 4).toInt() * 60 + m_data.value(QString("%1Minute").arg(key), 0).toInt()));
-                quint16 temperature = qToBigEndian <quint16> (0x4000 | static_cast <quint16> (m_data.value(QString("%1Temperature").arg(key), 21).toDouble() * 10));
+                quint16 temperature = qToBigEndian <quint16> (0x4000 | static_cast <quint16> (round(m_data.value(QString("%1Temperature").arg(key), 21).toDouble() * 10)));
                 payload.append(reinterpret_cast <char*> (&time), sizeof(time));
                 payload.append(reinterpret_cast <char*> (&temperature), sizeof(temperature));
             }
@@ -191,7 +191,7 @@ QVariant ActionsTUYA::DailyThermostatProgram::request(const QString &name, const
             {
                 QString key = QString("%1P%2").arg(type).arg(i + 1);
                 quint8 hour = static_cast <quint8> (m_data.value(QString("%1Hour").arg(key), 0).toInt()), minute = static_cast <quint8> (m_data.value(QString("%1Minute").arg(key), 0).toInt()), time = hour || minute >= 10 ? (hour * 60 + minute) / 10 : 144;
-                quint16 temperature = qToBigEndian <quint16> (static_cast <quint16> (m_data.value(QString("%1Temperature").arg(key), 21).toDouble() * 10));
+                quint16 temperature = qToBigEndian <quint16> (static_cast <quint16> (round(m_data.value(QString("%1Temperature").arg(key), 21).toDouble() * 10)));
                 payload.append(reinterpret_cast <char*> (&time), sizeof(time));
                 payload.append(reinterpret_cast <char*> (&temperature), sizeof(temperature));
             }
@@ -207,7 +207,7 @@ QVariant ActionsTUYA::DailyThermostatProgram::request(const QString &name, const
             for (int i = 0; i < transitions; i++)
             {
                 QString key = QString("%1P%2").arg(type).arg(i + 1);
-                quint16 temperature = qToBigEndian <quint16> (m_data.value(QString("%1Temperature").arg(key), 21).toDouble() * 10);
+                quint16 temperature = qToBigEndian <quint16> (round(m_data.value(QString("%1Temperature").arg(key), 21).toDouble() * 10));
                 payload.append(static_cast <char> (m_data.value(QString("%1Hour").arg(key), i * (24 / transitions)).toInt()));
                 payload.append(static_cast <char> (m_data.value(QString("%1Minute").arg(key), 0).toInt()));
                 payload.append(reinterpret_cast <char*> (&temperature), sizeof(temperature));
@@ -246,7 +246,7 @@ QVariant ActionsTUYA::MoesThermostatProgram::request(const QString &name, const 
 QVariant ActionsTUYA::LedController::request(const QString &name, const QVariant &data)
 {
     const Property &property = endpointProperty("tuyaDataPoints");
-    quint16 level = property->value().toMap().value("level", 255).toDouble() * 1000 / 255;
+    quint16 level = round(property->value().toMap().value("level", 255).toDouble() * 1000 / 255);
 
     switch (m_actions.indexOf(name))
     {
@@ -260,8 +260,8 @@ QVariant ActionsTUYA::LedController::request(const QString &name, const QVariant
 
             color.toHS(&h, &s);
 
-            value[0] = qToBigEndian <quint16> (h * 360);
-            value[1] = qToBigEndian <quint16> (s * 1000);
+            value[0] = qToBigEndian <quint16> (round(h * 360));
+            value[1] = qToBigEndian <quint16> (round(s * 1000));
             value[2] = qToBigEndian <quint16> (level);
 
             payload.append(reinterpret_cast <char*> (&value), sizeof(value));
@@ -271,7 +271,7 @@ QVariant ActionsTUYA::LedController::request(const QString &name, const QVariant
         case 1: // colorTemperature
         {
             QByteArray payload = QByteArray::fromHex("0000001400");
-            quint16 value[2] = {qToBigEndian <quint16> (level), qToBigEndian <quint16> (1000 - (data.toDouble() - 153) * 1000 / 347)};
+            quint16 value[2] = {qToBigEndian <quint16> (level), qToBigEndian <quint16> (round(1000 - (data.toDouble() - 153) * 1000 / 347))};
             payload.append(reinterpret_cast <char*> (&value), sizeof(value));
             return makeRequest(m_transactionId++, 0x00, 0x3D, TUYA_TYPE_RAW, payload.data(), static_cast <quint8> (payload.length()));
         }
@@ -328,7 +328,7 @@ QVariant ActionsTUYA::CoverSwitch::request(const QString &name, const QVariant &
 QVariant ActionsTUYA::Level::request(const QString &, const QVariant &data)
 {
     const Property &property = endpointProperty("status");
-    quint16 value = qToLittleEndian <quint16> (data.toInt() / 255.0 * 1000), time = qToLittleEndian <qint16> (100);
+    quint16 value = qToLittleEndian <quint16> (round(data.toInt() / 255.0 * 1000)), time = qToLittleEndian <qint16> (100);
 
     property->setValue("on");
     m_properyUpdated = true;
