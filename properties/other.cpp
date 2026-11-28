@@ -277,4 +277,9 @@ void PropertiesCustom::Attribute::parseAttribute(quint16, quint16 attributeId, c
         case 3: m_value = QString::asprintf("%02d:%02d", value.toInt() / 3600, value.toInt() % 3600 / 60); break; // time
         case 4: m_value = QString(data); break;                                                                   // string
     }
+
+    if (m_dataType != DATA_TYPE_SINGLE_PRECISION)
+        return;
+
+    m_value = m_value.toFloat();
 }

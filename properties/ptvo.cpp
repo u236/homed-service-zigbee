@@ -22,7 +22,7 @@ void PropertiesPTVO::AnalogInput::parseAttribute(quint16, quint16 attributeId, c
                 return;
 
             memcpy(&value, data.constData(), data.length());
-            m_buffer = qFromLittleEndian(value) / option(QString(m_name).append("Divider"), 1).toDouble();
+            m_buffer = static_cast <float> (qFromLittleEndian(value) / option(QString(m_name).append("Divider"), 1).toDouble());
 
             if (m_id.isEmpty() || !multiple())
                 m_value = m_buffer;

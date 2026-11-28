@@ -2,6 +2,7 @@
 #include <QRandomGenerator>
 #include "controller.h"
 #include "logger.h"
+#include "parser.h"
 
 Controller::Controller(const QString &configFile) : HOMEd(SERVICE_VERSION, configFile, true), m_deviceDataTimer(new QTimer(this)), m_propertiesTimer(new QTimer(this)), m_zigbee(nullptr), m_commands(QMetaEnum::fromType <Command> ()), m_networkStarted(false)
 {
@@ -370,7 +371,7 @@ void Controller::endpointUpdated(DeviceObject *device, quint8 endpointId, bool c
 
             if (property->value().type() != QVariant::Map)
             {
-                map.insert(property->name(), property->value());
+                map.insert(property->name(), Parser::fixPrecision(property->value()));
 
                 if (!list.contains(property->name().split('_').value(0)))
                     continue;
@@ -381,10 +382,10 @@ void Controller::endpointUpdated(DeviceObject *device, quint8 endpointId, bool c
             {
                 QMap <QString, QVariant> data = property->value().toMap();
 
-                map.insert(data);
-
                 for (auto it = data.begin(); it != data.end(); NULL)
                 {
+                    map.insert(it.key(), Parser::fixPrecision(it.value()));
+
                     if (list.contains(it.key().split('_').value(0)))
                     {
                         it = data.erase(it);
