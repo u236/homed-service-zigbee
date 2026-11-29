@@ -10,7 +10,7 @@
 #define PERMIT_JOIN_INTERVAL            60000
 #define PERMIT_JOIN_BROARCAST_ADDRESS   0xFFFC
 
-#define RESET_TIMEOUT                   15000
+#define RESET_TIMEOUT                   30000
 #define RESET_DELAY                     100
 
 #define DEFAULT_GROUP                   0x0000
