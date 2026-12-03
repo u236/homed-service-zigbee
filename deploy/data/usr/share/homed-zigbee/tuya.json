@@ -41,12 +41,12 @@
                             "122":  {"name": "targetDistance", "type": "value", "divider": 100}
                           },
                           "largeMotionSensitivity": {"type": "number", "min": 0, "max": 10, "icon": "mdi:dumbbell"},
-                          "largeMotionDistance": {"type": "number", "min": 0, "max": 10, "step": 0.01, "unit": "m", "icon": "mdi:arrow-left-right"},
+                          "largeMotionDistance": {"type": "number", "min": 0, "max": 10, "step": 0.1, "unit": "m", "icon": "mdi:arrow-left-right"},
                           "motionStatus": {"enum": ["none", "large", "medium", "small", "far", "near"]},
                           "fadingTime": {"min": 0, "max": 28800, "step": 10},
-                          "mediumMotionDistance": {"type": "number", "min": 0, "max": 6, "step": 0.01, "unit": "m", "icon": "mdi:arrow-left-right"},
+                          "mediumMotionDistance": {"type": "number", "min": 0, "max": 6, "step": 0.1, "unit": "m", "icon": "mdi:arrow-left-right"},
                           "mediumMotionSensitivity": {"type": "number", "min": 0, "max": 10, "icon": "mdi:dumbbell"},
-                          "smallMotionDistance": {"type": "number", "min": 0, "max": 6, "step": 0.01, "unit": "m", "icon": "mdi:arrow-left-right"},
+                          "smallMotionDistance": {"type": "number", "min": 0, "max": 6, "step": 0.1, "unit": "m", "icon": "mdi:arrow-left-right"},
                           "smallMotionSensitivity": {"type": "number", "min": 0, "max": 10, "icon": "mdi:dumbbell"}
                         }
     },
@@ -73,11 +73,11 @@
                           },
                           "motionStatus": {"enum": ["none", "large", "small", "static", "far", "near"]},
                           "fadingTime": {"min": 0, "max": 3600, "step": 10},
-                          "largeMotionDistance": {"type": "number", "min": 0, "max": 10, "step": 0.01, "unit": "m", "icon": "mdi:arrow-left-right"},
-                          "smallMotionDistance": {"type": "number", "min": 0, "max": 6, "step": 0.01, "unit": "m", "icon": "mdi:arrow-left-right"},
+                          "largeMotionDistance": {"type": "number", "min": 0, "max": 10, "step": 0.1, "unit": "m", "icon": "mdi:arrow-left-right"},
+                          "smallMotionDistance": {"type": "number", "min": 0, "max": 6, "step": 0.1, "unit": "m", "icon": "mdi:arrow-left-right"},
                           "largeMotionSensitivity": {"type": "number", "min": 0, "max": 10, "icon": "mdi:dumbbell"},
                           "smallMotionSensitivity": {"type": "number", "min": 0, "max": 10, "icon": "mdi:dumbbell"},
-                          "staticDistance": {"type": "number", "min": 0, "max": 6, "step": 0.01, "unit": "m", "icon": "mdi:arrow-left-right"},
+                          "staticDistance": {"type": "number", "min": 0, "max": 6, "step": 0.1, "unit": "m", "icon": "mdi:arrow-left-right"},
                           "staticSensitivity": {"type": "number", "min": 0, "max": 10, "icon": "mdi:dumbbell"}
                         }
     },
