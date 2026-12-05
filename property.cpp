@@ -104,6 +104,7 @@ void PropertyObject::registerMetaTypes(void)
 
     qRegisterMetaType <PropertiesSonoff::Alarm>                     ("sonoffAlarmProperty");
     qRegisterMetaType <PropertiesSonoff::Thermostat>                ("sonoffThermostatProperty");
+    qRegisterMetaType <PropertiesSonoff::Threshold>                 ("sonoffThresholdProperty");
 
     qRegisterMetaType <PropertiesYandex::Settings>                  ("yandexSettingsProperty");
 }

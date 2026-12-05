@@ -66,6 +66,43 @@ QVariant ActionsSonoff::ThermostatProgram::request(const QString &name, const QV
     return QList <QVariant> {zclHeader(FC_CLUSTER_SPECIFIC, m_transactionId++, 0x13).append(payload), zclHeader(FC_CLUSTER_SPECIFIC, m_transactionId++, 0x13).append(QByteArray::fromHex("010000"))};
 }
 
+QVariant ActionsSonoff::Threshold::request(const QString &name, const QVariant &data)
+{
+    const Property &property = endpointProperty();
+    QMap <QString, QVariant> map = property->value().toMap();
+    QList <QString> typeList = {"current", "voltage", "power"};
+    QByteArray payload;
+    quint8 flags[3];
+
+    map.insert(name, data);
+    memset(flags, 0, sizeof(flags));
+
+    for (int i = 0; i < 6; i++)
+    {
+        QString type = typeList.at(i / 2), key = QString("%1%2").arg(type, i % 2 ? "Low" : "High");
+        quint32 value = qToLittleEndian <quint32> (round(map.value(key).toDouble() * 1000));
+
+        if (i % 4 && !map.value(QString("%1Protection%2").arg(type, i % 2 ? "Low" : "High")).toBool())
+        {
+            if (key == name)
+            {
+                property->setValue(map);
+                m_properyUpdated = true;
+            }
+
+            continue;
+        }
+
+        if (!value)
+            return QByteArray();
+
+        payload.append(reinterpret_cast <char*> (&value), sizeof(value));
+        flags[i / 2] |= i % 2 ? 0x02 : 0x01;
+    }
+
+    return writeAttribute(DATA_TYPE_CHARACTER_STRING, QByteArray(1, 0x04).append(static_cast <char> (payload.length() + sizeof(flags))).append(reinterpret_cast <char*> (flags), sizeof(flags)).append(payload));
+}
+
 QVariant ActionsYandex::CommonSettings::request(const QString &name, const QVariant &data)
 {
     int index = m_actions.indexOf(name);

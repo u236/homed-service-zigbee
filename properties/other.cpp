@@ -173,6 +173,33 @@ void PropertiesSonoff::Thermostat::parseCommand(quint16, quint8 commandId, const
     m_value = map.isEmpty() ? QVariant() : map;
 }
 
+void PropertiesSonoff::Threshold::parseAttribute(quint16, quint16 attributeId, const QByteArray &data)
+{
+    QMap <QString, QVariant> map = m_value.toMap();
+    QList <QString> typeList = {"current", "voltage", "power"};
+    int offset = 5;
+
+    if (attributeId != m_attributes.at(0) || data.length() < offset || data.at(0) != 0x04)
+        return;
+
+    for (int i = 0; i < 6; i++)
+    {
+        QString type = typeList.at(i / 2);
+        bool check = data.at(i / 2 + 2) & (i % 2 ? 0x02 : 0x01);
+
+        if (i % 4)
+            map.insert(QString("%1Protection%2").arg(type, i % 2 ? "Low" : "High"), check);
+
+        if (!check || data.length() < offset + 4)
+            continue;
+
+        map.insert(QString("%1%2").arg(type, i % 2 ? "Low" : "High"), qFromLittleEndian <quint32> (data.constData() + offset) / 1000.0);
+        offset += 4;
+    }
+
+    m_value = map.isEmpty() ? QVariant() : map;
+}
+
 void PropertiesYandex::Settings::parseAttribute(quint16, quint16 attributeId, const QByteArray &data)
 {
     QMap <QString, QVariant> map = m_value.toMap();

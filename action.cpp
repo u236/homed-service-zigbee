@@ -68,6 +68,7 @@ void ActionObject::registerMetaTypes(void)
     qRegisterMetaType <ActionsSonoff::Alarm>                    ("sonoffAlarmAction");
     qRegisterMetaType <ActionsSonoff::Thermostat>               ("sonoffThermostatAction");
     qRegisterMetaType <ActionsSonoff::ThermostatProgram>        ("sonoffThermostatProgramAction");
+    qRegisterMetaType <ActionsSonoff::Threshold>                ("sonoffThresholdAction");
 
     qRegisterMetaType <ActionsYandex::CommonSettings>           ("yandexCommonSettingsAction");
     qRegisterMetaType <ActionsYandex::SwitchSettings>           ("yandexSwitchSettingsAction");

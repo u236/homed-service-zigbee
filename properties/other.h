@@ -91,6 +91,16 @@ namespace PropertiesSonoff
         void parseCommand(quint16 clusterId, quint8 commandId, const QByteArray &payload) override;
 
     };
+
+    class Threshold : public PropertyObject
+    {
+
+    public:
+
+        Threshold(void) : PropertyObject("sonoffThreshold", CLUSTER_SONOFF, 0x7003) {}
+        void parseAttribute(quint16 clusterId, quint16 attributeId, const QByteArray &data) override;
+
+    };
 }
 
 namespace PropertiesYandex

@@ -39,6 +39,16 @@ namespace ActionsSonoff
         QMap <QString, QVariant> m_data;
 
     };
+
+    class Threshold : public ActionObject
+    {
+
+    public:
+
+        Threshold(void) : ActionObject("sonoffThreshold", CLUSTER_SONOFF, 0x0000, 0x7003, {"currentLow", "currentProtectionLow", "currentHigh", "voltageLow", "voltageHigh", "voltageProtectionLow", "voltageProtectionHigh", "powerLow", "powerProtectionLow", "powerHigh"}) {}
+        QVariant request(const QString &name, const QVariant &data) override;
+
+    };
 }
 
 namespace ActionsYandex
