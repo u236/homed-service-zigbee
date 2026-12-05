@@ -383,12 +383,8 @@ void ZigBee::deviceAction(const QString &deviceName, quint8 endpointId, const QS
 
             if (action->name() == name || action->actions().contains(name) || action->name() == "tuyaDataPoints"|| (action->name() == "thermostatProgram" && QRegExp("^[a-z]+P[0-9]+(Hour|Minute|Temperature)$").exactMatch(name)))
             {
-                QVariant request;
-                QList <QVariant> list;
-
-                action->setPropertyUpdated(false);
-                request = action->request(name, data);
-                list = request.type() == QVariant::List ? request.toList() : QList <QVariant> {request};
+                QVariant request = action->request(name, data);
+                QList <QVariant> list = request.type() == QVariant::List ? request.toList() : QList <QVariant> {request};
 
                 for (int i = 0; i < list.count(); i++)
                 {
@@ -2294,6 +2290,7 @@ void ZigBee::requestFinished(quint8 id, quint8 status)
             if (request->action()->propertyUpdated())
             {
                 m_devices->storeProperties();
+                request->action()->resetPropertyUpdated();
                 emit endpointUpdated(device.data(), request->endpointId());
             }
 

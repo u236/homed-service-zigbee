@@ -24,7 +24,7 @@ public:
     inline quint16 manufacturerCode(void) { return m_manufacturerCode; }
 
     inline bool propertyUpdated(void) { return m_properyUpdated; }
-    inline void setPropertyUpdated(bool value) { m_properyUpdated = value; }
+    inline void resetPropertyUpdated(void) { m_properyUpdated = false; }
 
     inline QList <quint16> &attributes(void) { return m_attributes; }
     inline QList <QString> &actions(void) { return m_actions; }
