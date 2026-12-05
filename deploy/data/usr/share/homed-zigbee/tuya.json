@@ -175,8 +175,7 @@
                           "targetTemperature": {"min": -100, "max": 100, "step": 0.5},
                           "hysteresis": {"min": 1, "max": 10, "step": 0.1},
                           "temperatureOffset": {"min": -10, "max": 10, "step": 0.5},
-                          "delay": {"min": 0, "max": 10, "unit": "min"},
-                          "delayMode": {"type": "toggle"}
+                          "delay": {"min": 0, "max": 10, "unit": "min"}
                         }
     },
     {
@@ -516,13 +515,9 @@
                           "customAttributes": {"childLock": {"type": "bool", "clusterId": 6, "attributeId": 32768, "dataType": 16, "action": true}},
                           "powerOnStatus": {"enum": ["off", "on", "previous"]},
                           "voltageLow": {"min": 75, "max": 240},
-                          "voltageProtectionLow": {"type": "toggle", "control": true, "icon": "mdi:sine-wave"},
                           "voltageHigh": {"min": 90, "max": 265},
-                          "voltageProtectionHigh": {"type": "toggle", "control": true, "icon": "mdi:sine-wave"},
                           "currentThreshold": {"min": 1, "max": 65},
-                          "currentProtection": {"type": "toggle", "control": true, "icon": "mdi:current-ac"},
                           "powerThreshold": {"min": 1, "max": 26, "unit": "kW"},
-                          "powerProtection": {"type": "toggle", "control": true, "icon": "mdi:flash"},
                           "temperatureThreshold": {"min": 40, "max": 100},
                           "temperatureProtection": {"type": "toggle", "control": true, "icon": "mdi:thermometer"},
                           "energyDivider": 100,
@@ -541,13 +536,9 @@
                           "customAttributes": {"childLock": {"type": "bool", "clusterId": 6, "attributeId": 32768, "dataType": 16, "action": true}},
                           "powerOnStatus": {"enum": ["off", "on", "previous"]},
                           "voltageLow": {"min": 75, "max": 240},
-                          "voltageProtectionLow": {"type": "toggle", "control": true, "icon": "mdi:sine-wave"},
                           "voltageHigh": {"min": 90, "max": 265},
-                          "voltageProtectionHigh": {"type": "toggle", "control": true, "icon": "mdi:sine-wave"},
                           "currentThreshold": {"min": 1, "max": 65},
-                          "currentProtection": {"type": "toggle", "control": true, "icon": "mdi:current-ac"},
                           "powerThreshold": {"min": 1, "max": 26, "unit": "kW"},
-                          "powerProtection": {"type": "toggle", "control": true, "icon": "mdi:flash"},
                           "energyDivider": 100,
                           "acCurrentDivider": 1000
                         }

@@ -475,10 +475,7 @@
                           {
                             "temperatureOffset":  {"type": "value", "clusterId": 1026, "attributeId": 8,   "dataType": 41, "action": true}
                           },
-                          "comparePrevious": {"type": "toggle"},
-                          "enablePolling": {"type": "toggle"},
                           "transmitPower": {"type": "select", "enum": {"0": "0 dBm", "4": "4 dBm", "10": "10 dBm", "19": "19 dBm"}},
-                          "enableReporting": {"type": "toggle"},
                           "pressureOffset": {"min": -100, "max": 100},
                           "temperatureOffset": {"min": -8192, "max": 8192, "unit": "points"},
                           "readInterval": {"min": 5, "max": 360}
@@ -514,10 +511,7 @@
                             "transmitPower":    {"type": "enum",  "clusterId": 1, "attributeId": 566, "dataType": 40, "action": true},
                             "enableReporting":  {"type": "bool",  "clusterId": 1, "attributeId": 629, "dataType": 16, "action": true}
                           },
-                          "comparePrevious": {"type": "toggle"},
-                          "enablePolling": {"type": "toggle"},
                           "transmitPower": {"type": "select", "enum": {"0": "0 dBm", "4": "4 dBm", "10": "10 dBm", "19": "19 dBm"}},
-                          "enableReporting": {"type": "toggle"},
                           "readInterval": {"min": 5, "max": 360}
                         },
       "endpointId":     1
@@ -561,8 +555,6 @@
                             "humidityLow":            {"type": "value", "clusterId": 1029, "attributeId": 546, "dataType": 33, "action": true},
                             "humidityRelayInvert":    {"type": "bool",  "clusterId": 1029, "attributeId": 549, "dataType": 16, "action": true}
                           },
-                          "comparePrevious": {"type": "toggle"},
-                          "enableReporting": {"type": "toggle"},
                           "readInterval": {"min": 5, "max": 300},
                           "temperatureLow": {"min": -50, "max": 120},
                           "temperatureHigh": {"min": -50, "max": 120},
@@ -607,7 +599,6 @@
                           "fastMode": {"type": "toggle"},
                           "moistureLow": {"min": 0, "max": 100},
                           "moistureHigh": {"min": 0, "max": 100},
-                          "temperatureCompensation": {"type": "toggle"},
                           "readInterval": {"min": 1, "max": 360, "unit": "min"}
                         }
     },
@@ -655,7 +646,6 @@
                           "fastMode": {"type": "toggle"},
                           "moistureLow": {"min": 0, "max": 100},
                           "moistureHigh": {"min": 0, "max": 100},
-                          "temperatureCompensation": {"type": "toggle"},
                           "readInterval": {"min": 1, "max": 360, "unit": "min"}
                         }
     },
@@ -699,8 +689,6 @@
                             "moistureHigh":             {"type": "value", "clusterId": 1032, "attributeId": 1283, "dataType": 33, "action": true}
                           },
                           "temperatureOffset": {"min": -50, "max": 50, "step": 0.5},
-                          "temperatureCompensation": {"type": "toggle"},
-                          "enablePolling": {"type": "toggle"},
                           "transmitPower": {"min": -4, "max": 4, "step": 4},
                           "moistureLow": {"min": 0, "max": 100},
                           "moistureHigh": {"min": 0, "max": 100},
