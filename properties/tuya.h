@@ -143,7 +143,21 @@ namespace PropertiesTUYA
 
     public:
 
-        Threshold(void) : PropertyObject("tuyaThreshold", CLUSTER_TUYA_SWITCH_MODE) {}
+        Threshold(quint16 clusterId = CLUSTER_TUYA_SWITCH_MODE) : PropertyObject("tuyaThreshold", clusterId) {}
+        void parseCommand(quint16 clusterId, quint8 commandId, const QByteArray &payload) override;
+
+    protected:
+
+        void parseData(const QByteArray &payload);
+
+    };
+
+    class ThresholdData : public Threshold
+    {
+
+    public:
+
+        ThresholdData(void) : Threshold(CLUSTER_TUYA_DATA) {}
         void parseCommand(quint16 clusterId, quint8 commandId, const QByteArray &payload) override;
 
     };

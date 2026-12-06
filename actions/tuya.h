@@ -115,7 +115,21 @@ namespace ActionsTUYA
 
     public:
 
-        Threshold(void) : ActionObject("tuyaThreshold", CLUSTER_TUYA_SWITCH_MODE, 0x0000, {}, {"currentThreshold", "currentProtection", "voltageHigh", "voltageProtectionHigh", "voltageLow", "voltageProtectionLow", "temperatureThreshold", "temperatureProtection", "powerThreshold", "powerProtection"}) {}
+        Threshold(quint16 clusterId = CLUSTER_TUYA_SWITCH_MODE) : ActionObject("tuyaThreshold", clusterId, 0x0000, {}, {"currentThreshold", "currentProtection", "voltageHigh", "voltageProtectionHigh", "voltageLow", "voltageProtectionLow", "temperatureThreshold", "temperatureProtection", "powerThreshold", "powerProtection"}) {}
+        QVariant request(const QString &name, const QVariant &data) override;
+
+    protected:
+
+        bool requestData(const QString &name, const QVariant &data, tuyaThresholdStruct &payload);
+
+    };
+
+    class ThresholdData : public Request, public Threshold
+    {
+
+    public:
+
+        ThresholdData(void) : Threshold(CLUSTER_TUYA_DATA) {}
         QVariant request(const QString &name, const QVariant &data) override;
 
     };

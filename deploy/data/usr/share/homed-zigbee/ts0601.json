@@ -168,6 +168,33 @@
                         }
     },
     {
+      "description":    "TUYA TS0601 Electricity Meter (Type J)",
+      "modelNames":     ["_TZE28C1000000_geabeatp"],
+      "properties":     ["tuyaDataPoints", "tuyaThresholdData"],
+      "actions":        ["tuyaDataPoints", "tuyaThresholdData"],
+      "exposes":        ["switch", "powerOnStatus", "energy", "voltage", "current", "power", "frequency", "temperature", "alarm", "voltageLow", "voltageProtectionLow", "voltageHigh", "voltageProtectionHigh", "currentThreshold", "currentProtection", "temperatureThreshold", "temperatureProtection"],
+      "options":        {
+                          "tuyaDataPoints":
+                          {
+                            "1":    {"name": "energy", "type": "value", "divider": 100},
+                            "6":    {"name": "electricity", "type": "raw"},
+                            "9":    {"name": "alarm", "type": "bool"},
+                            "16":   {"name": "status", "type": "bool", "action": true},
+                            "32":   {"name": "frequency", "type": "value", "divider": 100},
+                            "47":   {"name": "temperature", "type": "value", "divider": 10},
+                            "61":   {"name": "powerOnStatus", "type": "enum", "action": true}
+                          },
+                          "status": {"enum": ["off", "on"]},
+                          "powerOnStatus": {"enum": ["off", "on", "previous"]},
+                          "voltageLow": {"min": 75, "max": 240},
+                          "voltageHigh": {"min": 90, "max": 265},
+                          "currentThreshold": {"min": 1, "max": 63},
+                          "temperatureThreshold": {"min": 40, "max": 100},
+                          "temperatureProtection": {"type": "toggle", "control": true, "icon": "mdi:thermometer"},
+                          "yandexType": "devices.types.smart_meter.electricity"
+                        }
+    },
+    {
       "description":    "TUYA TS0601 2-Channel Electricity Meter",
       "modelNames":     ["_TZE204_81yrt3lo", "_TZE284_81yrt3lo", "_TZE28C1000000_81yrt3lo"],
       "properties":     ["tuyaDataPoints"],

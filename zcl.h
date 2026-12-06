@@ -123,6 +123,7 @@
 #define TUYA_TYPE_BOOL                          0x01
 #define TUYA_TYPE_VALUE                         0x02
 #define TUYA_TYPE_ENUM                          0x04
+#define TUYA_TYPE_BITMAP                        0x05
 
 #define MANUFACTURER_CODE_SILABS                0x1049
 #define MANUFACTURER_CODE_LUMI                  0x115F

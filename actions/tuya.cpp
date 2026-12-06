@@ -338,28 +338,58 @@ QVariant ActionsTUYA::Level::request(const QString &, const QVariant &data)
 
 QVariant ActionsTUYA::Threshold::request(const QString &name, const QVariant &data)
 {
+    tuyaThresholdStruct payload;
+
+    if (!requestData(name, data, payload))
+        return QByteArray();
+
+    return zclHeader(FC_CLUSTER_SPECIFIC, m_transactionId++, payload.dataPoint < 0x05 ? 0xE7 : 0xE6).append(reinterpret_cast <char*> (&payload), sizeof(payload));
+}
+
+bool ActionsTUYA::Threshold::requestData(const QString &name, const QVariant &data, tuyaThresholdStruct &payload)
+{
     QMap <QString, QVariant> map = endpointProperty()->value().toMap();
     int index = m_actions.indexOf(name);
-    tuyaThresholdStruct payload;
-    quint8 commandId;
 
     if (index < 0)
-        return QByteArray();
+        return false;
 
     switch (index / 2)
     {
-        case 0:  payload.dataPoint = 0x01; commandId = 0xE7; break; // current
-        case 1:  payload.dataPoint = 0x03; commandId = 0xE7; break; // voltage high
-        case 2:  payload.dataPoint = 0x04; commandId = 0xE7; break; // voltage low
-        case 3:  payload.dataPoint = 0x05; commandId = 0xE6; break; // temperature
-        case 4:  payload.dataPoint = 0x07; commandId = 0xE6; break; // power
-        default: return QByteArray();
+        case 0:  payload.dataPoint = 0x01; break; // current
+        case 1:  payload.dataPoint = 0x03; break; // voltage high
+        case 2:  payload.dataPoint = 0x04; break; // voltage low
+        case 3:  payload.dataPoint = 0x05; break; // temperature
+        case 4:  payload.dataPoint = 0x07; break; // power
+        default: return false;
     }
 
     payload.protection = (index % 2 ? data.toBool() : map.value(m_actions.at(index + 1), true).toBool()) ? 0x01 : 0x00;
     payload.threshold = qToBigEndian <quint16> (index % 2 ? map.value(m_actions.at(index - 1)).toInt() : data.toInt());
 
-    return !payload.threshold ? QByteArray() : zclHeader(FC_CLUSTER_SPECIFIC, m_transactionId++, commandId).append(reinterpret_cast <char*> (&payload), sizeof(payload));
+    return payload.threshold ? true : false;
+}
+
+QVariant ActionsTUYA::ThresholdData::request(const QString &name, const QVariant &data)
+{
+    tuyaThresholdStruct payload;
+    QByteArray buffer;
+    quint8 dataPoint;
+
+    if (!requestData(name, data, payload))
+        return QByteArray();
+
+    switch (payload.dataPoint)
+    {
+        case 0x01: dataPoint = 0x12; break;
+        case 0x03: dataPoint = 0x12; buffer.append(4, 0x00); break;
+        case 0x04: dataPoint = 0x12; buffer.append(8, 0x00); break;
+        case 0x05: dataPoint = 0x11; break;
+        default: return QByteArray();
+    }
+
+    buffer.append(reinterpret_cast <char*> (&payload), sizeof(payload));
+    return makeRequest(m_transactionId++, 0x00, dataPoint, TUYA_TYPE_RAW, buffer.data(), static_cast <quint8> (buffer.length()));
 }
 
 QVariant ActionsTUYA::IRCode::request(const QString &, const QVariant &data)

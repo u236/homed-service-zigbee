@@ -79,6 +79,7 @@ void PropertyObject::registerMetaTypes(void)
     qRegisterMetaType <PropertiesTUYA::ButtonScene>                 ("tuyaButtonSceneProperty");
     qRegisterMetaType <PropertiesTUYA::Level>                       ("tuyaLevelProperty");
     qRegisterMetaType <PropertiesTUYA::Threshold>                   ("tuyaThresholdProperty");
+    qRegisterMetaType <PropertiesTUYA::ThresholdData>               ("tuyaThresholdDataProperty");
     qRegisterMetaType <PropertiesTUYA::IRCode>                      ("tuyaIRCodeProperty");
     qRegisterMetaType <PropertiesTUYA::OperationMode>               ("tuyaOperationModeProperty");
     qRegisterMetaType <PropertiesTUYA::IndicatorMode>               ("tuyaIndicatorModeProperty");

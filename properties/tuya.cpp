@@ -6,7 +6,7 @@
 
 void PropertiesTUYA::Data::parseCommand(quint16, quint8 commandId, const QByteArray &payload)
 {
-    QList <quint8> list = {0x01, 0x02, 0x05, 0x06};
+    QList <quint8> list = {0x01, 0x02, 0x05, 0x06, 0x0A};
     tuyaHeaderStruct header;
     int offset = 0;
 
@@ -50,6 +50,7 @@ void PropertiesTUYA::Data::parseCommand(quint16, quint8 commandId, const QByteAr
             }
 
             case TUYA_TYPE_ENUM:
+            case TUYA_TYPE_BITMAP:
             {
                 if (header.length != 1)
                     return;
@@ -88,15 +89,15 @@ void PropertiesTUYA::DataPoints::update(quint8 dataPoint, const QVariant &data)
 
             if (!modelList.contains(manufacturerName()))
             {
-                quint8 id = static_cast <quint8> (nameList.value(1).toInt());
+                quint8 offset = manufacturerName() != "_TZE28C1000000_geabeatp" ? 0 : 2, id = static_cast <quint8> (nameList.value(1).toInt());
 
-                memcpy(&value, payload.constData(), sizeof(value));
+                memcpy(&value, payload.constData() + offset, sizeof(value));
                 map.insert(id ? QString("voltage_%1").arg(id) : "voltage", qFromBigEndian(value) / 10.0);
 
-                memcpy(&value, payload.constData() + 3, sizeof(value));
+                memcpy(&value, payload.constData() + offset + 3, sizeof(value));
                 map.insert(id ? QString("current_%1").arg(id) : "current", qFromBigEndian(value) / 1000.0);
 
-                memcpy(&value, payload.constData() + 6, sizeof(value));
+                memcpy(&value, payload.constData() + offset + 6, sizeof(value));
                 map.insert(id ? QString("power_%1").arg(id) : "power", qFromBigEndian(value));
             }
             else
@@ -407,10 +408,15 @@ void PropertiesTUYA::Level::parseAttribute(quint16, quint16 attributeId, const Q
 
 void PropertiesTUYA::Threshold::parseCommand(quint16, quint8 commandId, const QByteArray &payload)
 {
-    QMap <QString, QVariant> map = m_value.toMap();
-
     if (commandId != 0xE6 && commandId != 0xE7)
         return;
+
+    parseData(payload);
+}
+
+void PropertiesTUYA::Threshold::parseData(const QByteArray &payload)
+{
+    QMap <QString, QVariant> map = m_value.toMap();
 
     for (int i = 0; i < payload.length() - 3; i += 4)
     {
@@ -449,6 +455,21 @@ void PropertiesTUYA::Threshold::parseCommand(quint16, quint8 commandId, const QB
     }
 
     m_value = map.isEmpty() ? QVariant() : map;
+}
+
+void PropertiesTUYA::ThresholdData::parseCommand(quint16, quint8 commandId, const QByteArray &payload)
+{
+    tuyaHeaderStruct header;
+
+    if (commandId != 0x0A || payload.length() < static_cast <int> (sizeof(header)))
+        return;
+
+    memcpy(&header, payload.constData(), sizeof(header));
+
+    if (header.dataType != TUYA_TYPE_RAW || (header.dataPoint != 0x11 && header.dataPoint != 0x12))
+        return;
+
+    parseData(payload.mid(sizeof(header), header.length));
 }
 
 void PropertiesTUYA::IRCode::parseCommand(quint16, quint8 commandId, const QByteArray &payload)
