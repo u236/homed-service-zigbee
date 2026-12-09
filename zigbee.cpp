@@ -13,8 +13,8 @@ ZigBee::ZigBee(QSettings *config, QObject *parent) : QObject(parent), m_config(c
     m_statusLedPin = m_config->value("gpio/status", "-1").toString();
     m_blinkLedPin = m_config->value("gpio/blink", "-1").toString();
     m_backup = m_config->value("backup/enabled", true).toBool();
-    m_discovery = m_config->value("default/discovery", true).toBool();
-    m_cloud = m_config->value("default/cloud", true).toBool();
+    m_discovery = m_config->value("default/discovery", false).toBool();
+    m_cloud = m_config->value("default/cloud", false).toBool();
     m_debug = m_config->value("debug/zigbee", false).toBool();
 
     connect(m_devices, &DeviceList::endpointUpdated, this, &ZigBee::endpointUpdated);
@@ -1906,8 +1906,6 @@ void ZigBee::coordinatorReady(void)
     device->setManufacturerName(m_adapter->manufacturerName());
     device->setModelName(m_adapter->modelName());
     device->setActive(true);
-    device->setDiscovery(false);
-    device->setCloud(false);
 
     connect(m_adapter, &Adapter::deviceJoined, this, &ZigBee::deviceJoined, Qt::UniqueConnection);
     connect(m_adapter, &Adapter::deviceLeft, this, &ZigBee::deviceLeft, Qt::UniqueConnection);
