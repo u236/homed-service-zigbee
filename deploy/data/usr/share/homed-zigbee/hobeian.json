@@ -154,6 +154,16 @@
       "bindings":       ["battery"],
       "reportings":     ["batteryPercentage"],
       "exposes":        ["battery", "waterLeak", "batteryLow"]
+    },
+    {
+      "description":    "HOBEIAN Wireless Button ZG-101ZL",
+      "modelNames":     ["ZG-101ZL"],
+      "properties":     ["batteryPercentage", "statusAction", "levelAction", "colorAction", "tuyaOperationMode", "tuyaButtonAction"],
+      "actions":        ["tuyaOperationMode"],
+      "bindings":       ["battery", "status"],
+      "reportings":     ["batteryPercentage"],
+      "exposes":        ["battery", "operationMode", "action"],
+      "options":        {"action": {"enum": ["singleClick", "doubleClick", "hold"]}}
     }
   ]
 }
