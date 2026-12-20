@@ -1377,8 +1377,10 @@ void DeviceList::unserializeProperties(const QJsonObject &properties)
         }
     }
 
-    if (check)
-        logInfo << "Properties restored";
+    if (!check)
+        return;
+
+    logInfo << "Properties restored";
 }
 
 QJsonArray DeviceList::serializeDevices(void)

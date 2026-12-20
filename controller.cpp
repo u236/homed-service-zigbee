@@ -258,27 +258,28 @@ void Controller::updateDeviceData(void)
 
     for (auto it = m_zigbee->devices()->begin(); it != m_zigbee->devices()->end(); it++)
     {
-        Availability check = it.value()->availability();
-        qint64 timeout = it.value()->options().value("availability").toInt();
+        const Device &device = it.value();
+        Availability check = device->availability();
+        qint64 timeout = device->options().value("availability").toInt();
 
-        if (it.value()->removed() || it.value()->logicalType() == LogicalType::Coordinator)
+        if (device->removed() || device->logicalType() == LogicalType::Coordinator)
             continue;
 
         if (!timeout)
-            timeout = it.value()->batteryPowered() ? 86400 : 600;
+            timeout = device->batteryPowered() ? 86400 : 600;
 
-        it.value()->setAvailability(it.value()->active() && now - it.value()->lastSeen() <= timeout ? Availability::Online : Availability::Offline);
+        device->setAvailability(device->active() && now - device->lastSeen() <= timeout ? Availability::Online : Availability::Offline);
 
-        if (it.value()->availability() == check && m_lastSeen.value(it.value()->ieeeAddress()) == it.value()->lastSeen())
+        if (device->availability() == check && m_lastSeen.value(device->ieeeAddress()) == device->lastSeen())
             continue;
 
-        json = {{"lastSeen", it.value()->lastSeen()}, {"status", it.value()->availability() == Availability::Online ? "online" : "offline"}};
+        json = {{"lastSeen", device->lastSeen()}, {"status", device->availability() == Availability::Online ? "online" : "offline"}};
 
-        if (it.value()->ota().running())
-            json.insert("otaProgress", round(it.value()->ota().progress()));
+        if (device->ota().running())
+            json.insert("otaProgress", round(device->ota().progress()));
 
-        mqttPublish(mqttTopic("device/%1/%2").arg(serviceTopic(), m_zigbee->devices()->names() ? it.value()->name() : it.value()->ieeeAddress().toHex(':')), json, true);
-        m_lastSeen.insert(it.value()->ieeeAddress(), it.value()->lastSeen());
+        mqttPublish(mqttTopic("device/%1/%2").arg(serviceTopic(), m_zigbee->devices()->names() ? device->name() : device->ieeeAddress().toHex(':')), json, true);
+        m_lastSeen.insert(device->ieeeAddress(), device->lastSeen());
     }
 }
 
