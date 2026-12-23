@@ -1883,7 +1883,7 @@ void ZigBee::coordinatorReady(void)
 
     if (device.isNull())
     {
-        device = Device(new DeviceObject(m_adapter->ieeeAddress(), 0x0000, "HOMEd Coordinator"));
+        device = Device(new DeviceObject(m_adapter->ieeeAddress(), 0x0000, LogicalType::Coordinator, "HOMEd Coordinator"));
         m_devices->insert(device->ieeeAddress(), device);
     }
 

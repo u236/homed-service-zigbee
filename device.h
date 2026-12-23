@@ -155,8 +155,8 @@ class DeviceObject : public AbstractDeviceObject
 
 public:
 
-    DeviceObject(const QByteArray &ieeeAddress, quint16 networkAddress, const QString name = QString(), bool removed = false) :
-        AbstractDeviceObject(name.isEmpty() ? ieeeAddress.toHex(':') : name), m_timer(new QTimer(this)), m_ieeeAddress(ieeeAddress), m_networkAddress(networkAddress), m_removed(removed), m_supported(false), m_external(false), m_interviewStatus(InterviewStatus::NodeDescriptor), m_interviewRetry(0), m_logicalType(LogicalType::EndDevice), m_manufacturerCode(0), m_powerSource(POWER_SOURCE_UNKNOWN), m_joinTime(0), m_lastSeen(0), m_messageCount(0), m_linkQuality(0), m_lqiRequestPending(false) {}
+    DeviceObject(const QByteArray &ieeeAddress, quint16 networkAddress, LogicalType logicalType = LogicalType::EndDevice, const QString &name = QString()) :
+        AbstractDeviceObject(name.isEmpty() ? ieeeAddress.toHex(':') : name), m_timer(new QTimer(this)), m_ieeeAddress(ieeeAddress), m_networkAddress(networkAddress), m_removed(false), m_supported(false), m_external(false), m_interviewStatus(InterviewStatus::NodeDescriptor), m_interviewRetry(0), m_logicalType(logicalType), m_manufacturerCode(0), m_powerSource(POWER_SOURCE_UNKNOWN), m_joinTime(0), m_lastSeen(0), m_messageCount(0), m_linkQuality(0), m_lqiRequestPending(false) {}
 
     inline QTimer *timer(void) { return m_timer; }
     inline QByteArray ieeeAddress(void) { return m_ieeeAddress; }

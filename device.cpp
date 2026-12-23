@@ -65,7 +65,7 @@ int DeviceObject::checkVersion(const QString &version)
     return 0;
 }
 
-DeviceList::DeviceList(QSettings *config, QObject *parent) : QObject(parent), m_databaseTimer(new QTimer(this)), m_propertiesTimer(new QTimer(this)), m_propertiesTime(0), m_permitJoin(false)
+DeviceList::DeviceList(QSettings *config, QObject *parent) : QObject(parent), m_databaseTimer(new QTimer(this)), m_propertiesTimer(new QTimer(this)), m_propertiesTime(0), m_sync(false), m_permitJoin(false)
 {
     HOMEd *homed = reinterpret_cast <HOMEd*> (parent);
     QFile file(config->value("device/expose", homed->basePath().append("share/homed-common/expose.json")).toString());
@@ -1242,24 +1242,28 @@ void DeviceList::unserializeDevices(const QJsonArray &devices)
     {
         QJsonObject json = it->toObject();
 
+        if (!byName(json.value("ieeeAddress").toString()).isNull() || !byName(json.value("name").toString()).isNull())
+            continue;
+
         if (json.contains("ieeeAddress") && json.contains("networkAddress"))
         {
-            Device device(new DeviceObject(QByteArray::fromHex(json.value("ieeeAddress").toString().toUtf8()), static_cast <quint16> (json.value("networkAddress").toInt()), mqttSafe(json.value("name").toString()), json.value("removed").toBool()));
+            Device device(new DeviceObject(QByteArray::fromHex(json.value("ieeeAddress").toString().toUtf8()), static_cast <quint16> (json.value("networkAddress").toInt()), static_cast <LogicalType> (json.value("logicalType").toInt()), mqttSafe(json.value("name").toString())));
             QJsonArray endpoints = json.value("endpoints").toArray();
 
-            device->setLogicalType(static_cast <LogicalType> (json.value("logicalType").toInt()));
-            device->setManufacturerCode(static_cast <quint16> (json.value("manufacturerCode").toInt()));
-            device->setPowerSource(static_cast <quint8> (json.value("powerSource").toInt()));
-            device->setFirmware(json.value("firmware").toString());
-            device->setLastSeen(json.value("lastSeen").toInt());
-            device->setLinkQuality(json.value("linkQuality").toInt());
-            device->setVersion(static_cast <quint8> (json.value("version").toInt()));
-            device->setManufacturerName(json.value("manufacturerName").toString());
-            device->setModelName(json.value("modelName").toString());
-            device->setNote(json.value("note").toString());
-            device->setActive(json.value("active").toBool());
+            device->setActive(json.value("active").toBool(true));
             device->setDiscovery(json.value("discovery").toBool());
             device->setCloud(json.value("cloud").toBool());
+            device->setNote(json.value("note").toString());
+
+            device->setPowerSource(static_cast <quint8> (json.value("powerSource").toInt()));
+            device->setVersion(static_cast <quint8> (json.value("version").toInt()));
+            device->setFirmware(json.value("firmware").toString());
+            device->setManufacturerCode(static_cast <quint16> (json.value("manufacturerCode").toInt()));
+            device->setManufacturerName(json.value("manufacturerName").toString());
+            device->setModelName(json.value("modelName").toString());
+            device->setLastSeen(json.value("lastSeen").toVariant().toLongLong());
+            device->setLinkQuality(json.value("linkQuality").toInt());
+            device->setRemoved(json.value("removed").toBool());
 
             for (auto it = endpoints.begin(); it != endpoints.end(); it++)
             {
@@ -1310,17 +1314,8 @@ void DeviceList::unserializeDevices(const QJsonArray &devices)
 
             if (!device->removed())
             {
-                QJsonObject ota = json.value("ota").toObject();
                 QJsonArray neighbors = json.value("neighbors").toArray();
-
-                if (!ota.isEmpty())
-                {
-                    device->ota().setManufacturerCode(static_cast <quint16> (ota.value("manufacturerCode").toInt()));
-                    device->ota().setImageType(static_cast <quint16> (ota.value("imageType").toInt()));
-                    device->ota().setCurrentVersion(static_cast <quint32> (ota.value("currentVersion").toInt()));
-                    device->ota().setAvailable();
-                    device->ota().refresh(m_otaDir);
-                }
+                QJsonObject ota = json.value("ota").toObject();
 
                 for (auto it = neighbors.begin(); it != neighbors.end(); it++)
                 {
@@ -1330,6 +1325,15 @@ void DeviceList::unserializeDevices(const QJsonArray &devices)
                         continue;
 
                     device->neighbors().insert(static_cast <quint16> (json.value("networkAddress").toInt()), static_cast <quint8> (json.value("linkQuality").toInt()));
+                }
+
+                if (!ota.isEmpty())
+                {
+                    device->ota().setManufacturerCode(static_cast <quint16> (ota.value("manufacturerCode").toInt()));
+                    device->ota().setImageType(static_cast <quint16> (ota.value("imageType").toInt()));
+                    device->ota().setCurrentVersion(static_cast <quint32> (ota.value("currentVersion").toVariant().toLongLong()));
+                    device->ota().setAvailable();
+                    device->ota().refresh(m_otaDir);
                 }
 
                 if (json.value("interviewFinished").toBool())
@@ -1390,52 +1394,8 @@ QJsonArray DeviceList::serializeDevices(void)
     for (auto it = begin(); it != end(); it++)
     {
         const Device &device = it.value();
-        QJsonObject json = {{"ieeeAddress", QString(device->ieeeAddress().toHex(':'))}, {"networkAddress", device->networkAddress()}, {"logicalType", static_cast <quint8> (device->logicalType())}};
-        QJsonArray endpoints;
-
-        if (device->name() != device->ieeeAddress().toHex(':'))
-            json.insert("name", device->name());
-
-        if (!device->manufacturerName().isEmpty())
-            json.insert("manufacturerName", device->manufacturerName());
-
-        if (!device->modelName().isEmpty())
-            json.insert("modelName", device->modelName());
-
-        if (!device->firmware().isEmpty())
-            json.insert("firmware", device->firmware());
-
-        if (device->logicalType() != LogicalType::Coordinator)
-        {
-            json.insert("supported", device->supported());
-            json.insert("interviewFinished", device->interviewStatus() == InterviewStatus::Finished);
-            json.insert("manufacturerCode", device->manufacturerCode());
-            json.insert("powerSource", device->powerSource());
-            json.insert("active", device->active());
-            json.insert("discovery", device->discovery());
-            json.insert("cloud", device->cloud());
-
-            if (device->removed())
-                json.insert("removed", true);
-
-            if (device->external())
-                json.insert("external", true);
-
-            if (device->lastSeen())
-                json.insert("lastSeen", device->lastSeen());
-
-            if (device->linkQuality())
-                json.insert("linkQuality", device->linkQuality());
-
-            if (device->version())
-                json.insert("version", device->version());
-
-            if (!device->description().isEmpty())
-                json.insert("description", device->description());
-
-            if (!device->note().isEmpty())
-                json.insert("note", device->note());
-        }
+        QJsonObject json = {{"ieeeAddress", QString(device->ieeeAddress().toHex(':'))}, {"networkAddress", device->networkAddress()}, {"logicalType", static_cast <quint8> (device->logicalType())}, {"name", device->name()}, {"active", device->active()}, {"discovery", device->discovery()}, {"cloud", device->cloud()}, {"interviewFinished", device->interviewStatus() == InterviewStatus::Finished}, {"supported", device->supported()}};
+        QJsonArray endpoints, neighbors;
 
         for (auto it = device->endpoints().begin(); it != device->endpoints().end(); it++)
         {
@@ -1488,7 +1448,7 @@ QJsonArray DeviceList::serializeDevices(void)
                 json.insert("groups", groups);
 
             if (it.value()->profileId())
-               json.insert("profileId", it.value()->profileId());
+                json.insert("profileId", it.value()->profileId());
 
             if (it.value()->deviceId())
                 json.insert("deviceId", it.value()->deviceId());
@@ -1503,11 +1463,53 @@ QJsonArray DeviceList::serializeDevices(void)
             }
         }
 
+        for (auto it = device->neighbors().begin(); it != device->neighbors().end(); it++)
+            neighbors.append(QJsonObject {{"networkAddress", it.key()}, {"linkQuality", it.value()}});
+
+        if (!device->note().isEmpty())
+            json.insert("note", device->note());
+
+        if (device->external())
+            json.insert("external", true);
+
+        if (!device->description().isEmpty())
+            json.insert("description", device->description());
+
+        if (device->powerSource())
+            json.insert("powerSource", device->powerSource());
+
+        if (device->version())
+            json.insert("version", device->version());
+
+        if (!device->firmware().isEmpty())
+            json.insert("firmware", device->firmware());
+
+        if (device->manufacturerCode())
+            json.insert("manufacturerCode", device->manufacturerCode());
+
+        if (!device->manufacturerName().isEmpty())
+            json.insert("manufacturerName", device->manufacturerName());
+
+        if (!device->modelName().isEmpty())
+            json.insert("modelName", device->modelName());
+
+        if (device->lastSeen())
+            json.insert("lastSeen", device->lastSeen());
+
+        if (device->linkQuality())
+            json.insert("linkQuality", device->linkQuality());
+
+        if (device->removed())
+            json.insert("removed", true);
+
         if (!endpoints.isEmpty())
             json.insert("endpoints", endpoints);
 
         if (!device->removed())
         {
+            if (!neighbors.isEmpty())
+                json.insert("neighbors", neighbors);
+
             if (device->ota().available())
             {
                 QJsonObject ota = {{"manufacturerCode", device->ota().manufacturerCode()}, {"imageType", device->ota().imageType()}, {"currentVersion", QJsonValue::fromVariant(device->ota().currentVersion())}, {"running", device->ota().running()}};
@@ -1520,16 +1522,14 @@ QJsonArray DeviceList::serializeDevices(void)
 
                 json.insert("ota", ota);
             }
+        }
 
-            if (!device->neighbors().isEmpty())
-            {
-                QJsonArray neighbors;
+        if (device->logicalType() == LogicalType::Coordinator)
+        {
+            QList <QString> list = {"active", "discovery", "cloud", "interviewFinished", "supported", "lastSeen", "linkQuality"};
 
-                for (auto it = device->neighbors().begin(); it != device->neighbors().end(); it++)
-                    neighbors.append(QJsonObject {{"networkAddress", it.key()}, {"linkQuality", it.value()}});
-
-                json.insert("neighbors", neighbors);
-            }
+            for (int i = 0; i < list.count(); i++)
+                json.remove(list.at(i));
         }
 
         array.append(json);
