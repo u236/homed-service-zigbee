@@ -166,7 +166,11 @@ void Controller::mqttReceived(const QByteArray &message, const QMqttTopicName &t
                 break;
 
             case Command::removeDevice:
-                m_zigbee->removeDevice(json.value("device").toString(), json.value("force").toBool());
+                m_zigbee->removeDevice(json.value("device").toString(), json.value("blacklist").toBool(), json.value("force").toBool());
+                break;
+
+            case Command::unblockDevice:
+                m_zigbee->unblockDevice(json.value("device").toString());
                 break;
 
             case Command::setupDevice:

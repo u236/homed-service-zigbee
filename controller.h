@@ -22,6 +22,7 @@ public:
         interviewDevice,
         updateDevice,
         removeDevice,
+        unblockDevice,
         setupDevice,
         setupReporting,
         bindDevice,

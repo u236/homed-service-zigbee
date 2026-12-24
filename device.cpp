@@ -123,6 +123,7 @@ void DeviceList::init(void)
 
     json = QJsonDocument::fromJson(m_databaseFile.readAll()).object();
     unserializeDevices(json.value("devices").toArray());
+    m_blacklist = json.value("blacklist").toObject();
     m_databaseFile.close();
 
     if (!m_propertiesFile.open(QFile::ReadOnly))
@@ -350,7 +351,7 @@ void DeviceList::removeDevice(const Device &device)
         it.value()->timer()->stop();
     }
 
-    if (device->name() != device->ieeeAddress().toHex(':'))
+    if (device->name() != device->ieeeAddress().toHex(':') && !m_blacklist.contains(device->ieeeAddress().toHex(':')))
     {
         device->setActive(true);
         device->setRemoved(true);
@@ -1577,6 +1578,9 @@ void DeviceList::writeDatabase(void)
 {
     HOMEd *homed = reinterpret_cast <HOMEd*> (parent());
     QJsonObject json = {{"devices", serializeDevices()}, {"names", m_names}, {"permitJoin", m_permitJoin}, {"timestamp", QDateTime::currentSecsSinceEpoch()}, {"version", SERVICE_VERSION}};
+
+    if (!m_blacklist.isEmpty())
+        json.insert("blacklist", m_blacklist);
 
     homed->mqttPublishStatus(json);
 

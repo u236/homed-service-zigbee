@@ -144,12 +144,18 @@ void ZigBee::updateDevice(const QString &deviceName, const QString &name, const 
     m_devices->storeDatabase(true);
 }
 
-void ZigBee::removeDevice(const QString &deviceName, bool force)
+void ZigBee::removeDevice(const QString &deviceName, bool blacklist, bool force)
 {
     const Device &device = m_devices->byName(deviceName);
 
     if (device.isNull() || device->removed() || device->logicalType() == LogicalType::Coordinator)
         return;
+
+    if (blacklist)
+    {
+        logInfo << device << "added to blacklist";
+        m_devices->blacklist().insert(device->ieeeAddress().toHex(':'), QJsonObject {{"name", device->name()}, {"timestamp", QDateTime::currentSecsSinceEpoch()}});
+    }
 
     if (!force)
     {
@@ -161,6 +167,16 @@ void ZigBee::removeDevice(const QString &deviceName, bool force)
     emit deviceEvent(device.data(), Event::deviceRemoved);
 
     m_devices->removeDevice(device);
+    m_devices->storeDatabase(true);
+}
+
+void ZigBee::unblockDevice(const QString &ieeeAddress)
+{
+    if (!m_devices->blacklist().contains(ieeeAddress))
+        return;
+
+    logInfo << "Device" << ieeeAddress << "removed from blacklist";
+    m_devices->blacklist().remove(ieeeAddress);
     m_devices->storeDatabase(true);
 }
 
@@ -1960,17 +1976,24 @@ void ZigBee::deviceJoined(const QByteArray &ieeeAddress, quint16 networkAddress)
 {
     auto it = m_devices->find(ieeeAddress);
 
+    if (!networkAddress)
+        return;
+
+    if (m_devices->blacklist().contains(ieeeAddress.toHex(':')))
+    {
+        Device device = it != m_devices->end() ? it.value() : Device(new DeviceObject(ieeeAddress, networkAddress));
+        logInfo << device << "is blacklisted, sending leave request...";
+        device->setNetworkAddress(networkAddress);
+        enqueueRequest(device, RequestType::Leave);
+        return;
+    }
+
     if (it == m_devices->end())
     {
-        if (!networkAddress)
-            return;
-
         it = m_devices->insert(ieeeAddress, Device(new DeviceObject(ieeeAddress, networkAddress)));
-
         logInfo << it.value() << "joined network with address" << QString::asprintf("0x%04x", networkAddress);
         it.value()->setDiscovery(m_discovery);
         it.value()->setCloud(m_cloud);
-
         emit deviceEvent(it.value().data(), Event::deviceJoined);
     }
     else

@@ -264,6 +264,8 @@ public:
     inline bool permitJoin(void) { return m_permitJoin; }
     inline void setPermitJoin(bool value) { m_permitJoin = value; }
 
+    inline QJsonObject &blacklist(void) { return m_blacklist; }
+
     void init(void);
     void storeDatabase(bool sync = false);
     void storeProperties(void);
@@ -285,6 +287,8 @@ private:
 
     qint64 m_propertiesTime;
     bool m_names, m_debounce, m_sync, m_permitJoin;
+
+    QJsonObject m_blacklist;
 
     QMap <QString, QVariant> m_exposeOptions;
     QList <QString> m_specialExposes, m_brokenFiles;
